@@ -825,56 +825,6 @@ async def approve(update: Update, context: ContextTypes.DEFAULT_TYPE):
         logger.error(f"Failed to send approval notification to group: {e}")
 
 
-async def test_users(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Добавить фейковых участников для тестирования (только для админа)"""
-    user = update.effective_user
-    chat = update.effective_chat
-    
-    # Только админ в группе
-    if chat.type == ChatType.PRIVATE:
-        await update.message.reply_text("Эта команда работает только в групповых чатах!")
-        return
-    
-    if not ADMIN_USER_ID or str(user.id) != ADMIN_USER_ID:
-        await update.message.reply_text("У вас нет доступа к этой команде.")
-        return
-    
-    chat_id = str(chat.id)
-    chat_data = santa_bot.get_chat_data(chat_id)
-    
-    if not chat_data.get('game_active'):
-        await update.message.reply_text("Сначала запустите игру командой /santa_start")
-        return
-    
-    # Создаем фейковых участников
-    fake_users = [
-        (100001, "@test_user1"),
-        (100002, "@test_user2"),
-        (100003, "@test_user3"),
-        (100004, "@test_user4"),
-        (100005, "@test_user5"),
-    ]
-    
-    # Сколько добавить?
-    count = 3  # По умолчанию 3
-    if context.args and context.args[0].isdigit():
-        count = min(int(context.args[0]), 5)  # Максимум 5
-    
-    for i in range(count):
-        user_id, username = fake_users[i]
-        santa_bot.register_user(chat_id, user_id, username)
-    
-    await update.message.reply_text(
-        f"**✅ Тестовый режим**\n\n"
-        f"Добавлено {count} фейковых участников:\n" +
-        "\n".join([f"• {fake_users[i][1]}" for i in range(count)]) +
-        f"\n\nТеперь проверьте: /status\n\n"
-        f"⚠️ **Важно:** Эти пользователи не получат личные сообщения!\n"
-        f"Это только для тестирования алгоритма распределения.",
-        parse_mode='Markdown'
-    )
-
-
 async def reset(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Сброс игры"""
     chat = update.effective_chat
